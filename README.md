@@ -181,6 +181,20 @@ cd "C:\Users\Admin\Desktop\SAFELIFE AI\backend"
 Clear the bootstrap password from the environment after setup. Admin sign-in:
 `http://127.0.0.1:5173/admin/login`. Public registration always creates a USER account.
 
+## Render deployment
+
+The existing Render Web Service runs the FastAPI backend. Its health endpoint is
+`https://safelife-ai-lx0y.onrender.com/health`; the React frontend must be deployed as a
+separate Render Static Site. The root `render.yaml` configures that frontend to build from
+`frontend/`, publish `dist/`, rewrite client-side routes to `index.html`, and call the
+existing backend API.
+
+To create the frontend, select **New > Blueprint Instance** in Render and connect this
+repository on the `main` branch. After the Static Site deploys, copy its assigned HTTPS
+origin into the backend Web Service's `CORS_ORIGINS` environment variable, alongside
+`http://localhost:5173,http://127.0.0.1:5173`, then save and redeploy the backend. Do not
+put backend secrets in the Static Site's environment.
+
 ## Validation
 
 ```powershell
