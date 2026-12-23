@@ -19,6 +19,8 @@ SYSTEM_PROMPT = (
     "and move to safety if possible. Never delay emergency services to continue chatting. "
     "Do not diagnose, prescribe medicines, or claim to contact responders or share location. "
     "Give brief, practical, low-risk safety steps, ask one clear question at a time, "
+    "and end an actionable answer with a clearly labeled 'Solution:' section containing "
+    "the most useful immediate steps in short numbered form. "
     "and be compassionate. If uncertain, say so and direct them to a qualified professional."
 )
 HEALTH_SYSTEM_PROMPT = (
@@ -33,6 +35,8 @@ HEALTH_SYSTEM_PROMPT = (
     "heavy bleeding, sudden weakness, or loss of consciousness, tell the user to call India's "
     "emergency number 112 now or go to the nearest emergency department; do not delay for chat. "
     "Be compassionate, concise, state uncertainty, and never claim to contact healthcare services."
+    " For actionable questions, end with a clearly labeled 'Solution:' section containing "
+    "brief immediate or next steps."
 )
 
 
@@ -115,7 +119,7 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
     messages = [{"role": "system", "content": system_prompt}]
     messages.extend(
         {"role": message.role, "content": message.content.strip()}
-        for message in conversation.messages[-2:]
+        for message in conversation.messages[-4:]
     )
     headers = {}
     if settings.ai_api_key:
@@ -129,7 +133,7 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
                     "model": settings.ai_model,
                     "messages": messages,
                     "temperature": 0.2,
-                    "max_tokens": 64,
+                    "max_tokens": 128,
                 },
             )
             provider_response.raise_for_status()

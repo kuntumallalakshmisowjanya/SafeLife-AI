@@ -25,7 +25,7 @@ export default function AssistantChat({ purpose = "emergency" }) {
     if (!content || busy) return;
 
     const conversation = [...messages, { role: "user", content }];
-    const context = conversation.slice(-2);
+    const context = conversation.slice(-4);
     setMessages(conversation);
     setInput("");
     setError("");
