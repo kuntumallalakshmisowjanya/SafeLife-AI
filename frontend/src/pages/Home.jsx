@@ -13,6 +13,7 @@ export default function Home() {
           <p>SAFELIFE AI understands the situation, activates relevant assistance agents and helps you reach the right support faster.</p>
           <div className="hero-actions">
             <Link className="primary-button" to="/emergency"><Siren /> Report Emergency</Link>
+            <Link className="secondary-button" to="/assistant-chat"><Bot /> AI Assistant</Link>
             <a className="secondary-button" href="tel:112">Call 112</a>
           </div>
         </div>
@@ -32,6 +33,13 @@ export default function Home() {
           <CategoryCard icon={Car} title="Road Accident" text="Report incidents and get rescue guidance." to="/road-accident" />
           <CategoryCard icon={ShieldCheck} title="Women Safety" text="SOS calling and trusted contact assistance." to="/women-safety" tone="purple" />
           <CategoryCard icon={UserRound} title="Elderly Assistance" text="Simple, large-button help for older users." to="/elderly" tone="green" />
+        </div>
+      </section>
+      <section className="section">
+        <div className="section-heading"><span>AI assistants</span><h2>Get quick guidance</h2></div>
+        <div className="category-grid">
+          <CategoryCard icon={Bot} title="AI Emergency Assistant" text="Get practical emergency-safety guidance." to="/assistant-chat" tone="red" />
+          <CategoryCard icon={Activity} title="AI Health Assistant" text="Ask general health information questions." to="/health-chat" tone="green" />
         </div>
       </section>
       <section className="section process">
