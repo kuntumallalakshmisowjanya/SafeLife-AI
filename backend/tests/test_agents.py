@@ -150,6 +150,20 @@ def test_local_ollama_chat_does_not_require_api_key(monkeypatch) -> None:
     assert FakeAsyncClient.request_headers == {}
 
 
+def test_extract_reply_supports_openai_compatible_content() -> None:
+    payload = {"choices": [{"message": {"content": " Move to safety. "}}]}
+    assert agents.extract_reply(payload) == "Move to safety."
+
+
+def test_extract_reply_supports_gemini_native_candidates() -> None:
+    payload = {
+        "candidates": [
+            {"content": {"parts": [{"text": "Cool the burn."}, {"text": " Seek help if severe."}]}}
+        ]
+    }
+    assert agents.extract_reply(payload) == "Cool the burn. Seek help if severe."
+
+
 def test_health_chat_uses_health_safety_prompt(monkeypatch) -> None:
     settings = SimpleNamespace(
         ai_provider="openai_compatible",

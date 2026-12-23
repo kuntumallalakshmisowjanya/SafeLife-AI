@@ -68,6 +68,47 @@ class ChatResponse(BaseModel):
     reply: str
 
 
+def extract_reply(payload: object) -> str:
+    if not isinstance(payload, dict):
+        return ""
+
+    choices = payload.get("choices")
+    if isinstance(choices, list) and choices:
+        choice = choices[0]
+        if isinstance(choice, dict):
+            message = choice.get("message")
+            if isinstance(message, dict) and isinstance(message.get("content"), str):
+                return message["content"].strip()
+            if isinstance(choice.get("text"), str):
+                return choice["text"].strip()
+
+    if isinstance(payload.get("output_text"), str):
+        return payload["output_text"].strip()
+
+    candidates = payload.get("candidates")
+    if isinstance(candidates, list) and candidates:
+        candidate = candidates[0]
+        if isinstance(candidate, dict):
+            content = candidate.get("content")
+            if isinstance(content, dict):
+                parts = content.get("parts")
+                if isinstance(parts, list):
+                    texts = [
+                        part.get("text")
+                        for part in parts
+                        if isinstance(part, dict) and isinstance(part.get("text"), str)
+                    ]
+                    if texts:
+                        return "".join(texts).strip()
+
+    message = payload.get("message")
+    if isinstance(message, dict) and isinstance(message.get("content"), str):
+        return message["content"].strip()
+    if isinstance(payload.get("text"), str):
+        return payload["text"].strip()
+    return ""
+
+
 @router.get("/status")
 async def agent_status():
     settings = get_settings()
@@ -155,10 +196,13 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
         raise HTTPException(status_code=502, detail="The AI service is unavailable. Please try again.") from exc
 
     try:
-        reply = provider_response.json()["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError) as exc:
-        logger.error("AI provider returned an invalid chat response.")
-        raise HTTPException(status_code=502, detail="The AI service returned an invalid response.") from exc
-    if not isinstance(reply, str) or not reply.strip():
-        raise HTTPException(status_code=502, detail="The AI service returned an empty response.")
+        payload = provider_response.json()
+    except (ValueError, TypeError) as exc:
+        logger.error("AI provider returned invalid JSON.")
+        raise HTTPException(status_code=502, detail="The AI service returned an unreadable response.") from exc
+
+    reply = extract_reply(payload)
+    if not reply:
+        logger.error("AI provider response did not contain recognizable reply text: %s", type(payload).__name__)
+        raise HTTPException(status_code=502, detail="The AI service returned an empty or unsupported response.")
     return ChatResponse(reply=reply.strip())
