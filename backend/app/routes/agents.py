@@ -115,7 +115,7 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
     messages = [{"role": "system", "content": system_prompt}]
     messages.extend(
         {"role": message.role, "content": message.content.strip()}
-        for message in conversation.messages[-8:]
+        for message in conversation.messages[-2:]
     )
     headers = {}
     if settings.ai_api_key:
@@ -129,7 +129,7 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
                     "model": settings.ai_model,
                     "messages": messages,
                     "temperature": 0.2,
-                    "max_tokens": 256,
+                    "max_tokens": 64,
                 },
             )
             provider_response.raise_for_status()
