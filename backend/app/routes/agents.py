@@ -115,7 +115,7 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
     messages = [{"role": "system", "content": system_prompt}]
     messages.extend(
         {"role": message.role, "content": message.content.strip()}
-        for message in conversation.messages
+        for message in conversation.messages[-8:]
     )
     headers = {}
     if settings.ai_api_key:
@@ -125,7 +125,12 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
             provider_response = await client.post(
                 settings.ai_base_url,
                 headers=headers,
-                json={"model": settings.ai_model, "messages": messages},
+                json={
+                    "model": settings.ai_model,
+                    "messages": messages,
+                    "temperature": 0.2,
+                    "max_tokens": 256,
+                },
             )
             provider_response.raise_for_status()
     except httpx.HTTPStatusError as exc:
