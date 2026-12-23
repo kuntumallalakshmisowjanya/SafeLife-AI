@@ -1,4 +1,5 @@
 import logging
+import asyncio
 from typing import Literal
 from urllib.parse import urlsplit, urlunsplit
 
@@ -167,17 +168,28 @@ async def chat(request: Request, response: Response, conversation: ChatRequest) 
         headers["Authorization"] = f"Bearer {settings.ai_api_key}"
     try:
         async with httpx.AsyncClient(timeout=30) as client:
-            provider_response = await client.post(
-                settings.ai_base_url,
-                headers=headers,
-                json={
-                    "model": settings.ai_model,
-                    "messages": messages,
-                    "temperature": 0.2,
-                    "max_tokens": 128,
-                },
-            )
-            provider_response.raise_for_status()
+            provider_response = None
+            last_request_error = None
+            for attempt in range(2):
+                try:
+                    provider_response = await client.post(
+                        settings.ai_base_url,
+                        headers=headers,
+                        json={
+                            "model": settings.ai_model,
+                            "messages": messages,
+                            "temperature": 0.2,
+                            "max_tokens": 128,
+                        },
+                    )
+                    provider_response.raise_for_status()
+                    break
+                except httpx.RequestError as exc:
+                    last_request_error = exc
+                    if attempt == 0:
+                        await asyncio.sleep(0.5)
+            if provider_response is None:
+                raise last_request_error
     except httpx.HTTPStatusError as exc:
         logger.error("AI provider returned HTTP %s.", exc.response.status_code)
         if settings.ai_provider == "ollama" and exc.response.status_code == 404:
